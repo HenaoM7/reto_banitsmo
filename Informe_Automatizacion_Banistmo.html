@@ -1,0 +1,144 @@
+﻿<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+<style>
+body{font-family:Calibri,Arial,sans-serif;font-size:11pt;margin:2.5cm;color:#222}
+h1{font-size:18pt;color:#1F3864;text-align:center}
+h2{font-size:14pt;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:3px;margin-top:20pt}
+h3{font-size:12pt;color:#2E5496;margin-top:14pt}
+p{text-align:justify;margin:6pt 0;line-height:1.4}
+.sub{text-align:center;font-size:12pt;color:#444}
+.fecha{text-align:center;font-size:10pt;color:#888;margin-bottom:30pt}
+table{border-collapse:collapse;width:100%;margin:10pt 0;font-size:10.5pt}
+th{background:#1F3864;color:#fff;padding:7px 10px;text-align:left}
+td{border:1px solid #BDC3C7;padding:6px 10px;vertical-align:top}
+tr:nth-child(even) td{background:#EBF0F8}
+code,pre{font-family:Consolas,monospace;font-size:10pt;background:#F4F4F4;border:1px solid #ddd;border-radius:3px}
+code{padding:1px 5px}pre{padding:10px 14px;white-space:pre-wrap;word-wrap:break-word;margin:6pt 0}
+.step{border-left:4px solid #1F3864;background:#F0F4FA;padding:8px 14px;margin:10pt 0}
+.warn{border-left:4px solid #C0392B;background:#FDEDEC;padding:8px 14px;margin:10pt 0}
+.ok{border-left:4px solid #27AE60;background:#EAFAF1;padding:8px 14px;margin:10pt 0}
+ul,ol{margin:6pt 0 6pt 18pt}li{margin-bottom:4pt}a{color:#1F3864}
+hr{border:none;border-top:1px solid #ccc;margin:16pt 0}
+</style></head><body>
+<h1>Informe de Automatizacion de Pruebas</h1>
+<p class="sub">Reto Tecnico - Banistmo</p>
+<p class="sub">Navegacion y Validacion de Pagina Web con Serenity BDD + Screenplay</p>
+<p class="fecha">Miguel Angel Henao Cuartas | Mayo 2025</p><hr>
+
+<h2>1. Objetivo</h2>
+<p>Automatizar la navegacion sobre el portal web de Banistmo (<a href="https://www.banistmo.com/wps/portal/banistmo/personas/">https://www.banistmo.com/wps/portal/banistmo/personas/</a>) siguiendo el flujo: <strong>Inicio - Acerca de Nosotros - Informacion Corporativa - Proveedores</strong>, con el fin de descargar el documento de politica de tratamiento de proveedores y validar que la pantalla emergente con el titulo <strong>"Aviso de Convocatoria"</strong> sea visible. La solucion se implemento con el patron <strong>Screenplay</strong> sobre <strong>Serenity BDD</strong>, <strong>Java 11</strong>, <strong>Gradle 8.5</strong> y <strong>Cucumber</strong>.</p>
+
+<h2>2. Tecnologias</h2>
+<table><tr><th>Componente</th><th>Version</th><th>Proposito</th></tr>
+<tr><td>Java JDK</td><td>11</td><td>Lenguaje base</td></tr>
+<tr><td>Gradle</td><td>8.5</td><td>Build y dependencias</td></tr>
+<tr><td>Serenity BDD</td><td>4.1.11</td><td>Framework de automatizacion con reportes</td></tr>
+<tr><td>Selenium WebDriver</td><td>4.17.0</td><td>Control del navegador</td></tr>
+<tr><td>Cucumber</td><td>7.15.0</td><td>Motor BDD para escenarios en lenguaje natural</td></tr>
+<tr><td>JUnit</td><td>5.10.0</td><td>Runner de ejecucion</td></tr>
+<tr><td>Chrome</td><td>Auto-download</td><td>Navegador de ejecucion</td></tr></table>
+
+<h2>3. Arquitectura - Patron Screenplay</h2>
+<table><tr><th>Capa</th><th>Clase(s)</th><th>Responsabilidad</th></tr>
+<tr><td>runners/</td><td>BanitsmoTest.java</td><td>Punto de entrada: configura JUnit + Cucumber.</td></tr>
+<tr><td>stepdefinitions/</td><td>BanitsmoStepDefinitions.java, Hooks.java</td><td>Traduce pasos Gherkin a llamadas Screenplay. Hooks inicializa el escenario.</td></tr>
+<tr><td>tasks/</td><td>Ingresar, IngresarAcercaNosotros, IngresarInformacionCorporativa, IngresarProveedores</td><td>Flujos de negocio reutilizables.</td></tr>
+<tr><td>interactions/</td><td>IniciarElNavegador.java</td><td>Accion atomica: lee URL de env.properties y abre el navegador.</td></tr>
+<tr><td>userinterface/</td><td>InicioBanistmoPage, AcercaNosotrosPage, InformacionCoorporativaPage</td><td>Page Objects con localizadores XPath.</td></tr>
+<tr><td>questions/</td><td>ValidarPatallaEmergente.java</td><td>Valida visibilidad del modal "Aviso de Convocatoria".</td></tr>
+<tr><td>resources/features/</td><td>proveedores.feature</td><td>Escenario BDD en Gherkin (espanol).</td></tr></table>
+
+<h2>4. Pasos Principales Realizados</h2>
+
+<h3>Paso 1 - Proyecto base con Gradle</h3>
+<div class="step"><p>Se configuro build.gradle con dependencias de Serenity BDD, Cucumber y Selenium para Java 11. El Gradle Wrapper permite ejecutar sin instalar Gradle. <strong>Por que:</strong> Gradle garantiza builds reproducibles entre equipos.</p><pre>gradlew.bat clean test aggregate</pre></div>
+
+<h3>Paso 2 - Configuracion del entorno</h3>
+<div class="step"><p>Se creo env.properties con la URL base y se configuro serenity.conf con Chrome, timeout 70s, modo incognito y descarga automatica del driver. <strong>Por que:</strong> Separar URL del codigo permite cambiar entorno sin modificar clases Java.</p><pre>ENV_URL=https://www.banistmo.com/wps/portal/banistmo/personas/</pre></div>
+
+<h3>Paso 3 - Escenario BDD en Gherkin</h3>
+<div class="step"><p>Se redacto el escenario en espanol usando Dado/Cuando/Entonces. Las etiquetas @BanistmoProveedores y @DescargaDocumentosProveedores permiten filtrar la ejecucion. <strong>Por que:</strong> Gherkin hace el escenario legible para cualquier miembro del equipo, no solo tecnicos.</p></div>
+
+<h3>Paso 4 - Page Objects (User Interface)</h3>
+<div class="step"><table><tr><th>Clase</th><th>Elemento</th><th>XPath</th></tr>
+<tr><td>InicioBanistmoPage</td><td>Boton "Entendido"</td><td>//span[contains(text(), 'Entendido')]</td></tr>
+<tr><td>InicioBanistmoPage</td><td>Boton "Acerca de Nosotros"</td><td>//a[contains(@aria-label, 'Acerca de nosotros')]</td></tr>
+<tr><td>AcercaNosotrosPage</td><td>Boton "Informacion Corporativa"</td><td>//button[contains(text(), 'Informacion Corporativa')]</td></tr>
+<tr><td>InformacionCoorporativaPage</td><td>Boton "Proveedores"</td><td>Vacio - elemento no existe en pagina actual</td></tr></table>
+<p><strong>Por que:</strong> Centralizar localizadores: si un XPath cambia solo se actualiza en un lugar.</p></div>
+
+<h3>Paso 5 - Tasks de Screenplay</h3>
+<div class="step"><ul>
+<li><strong>Ingresar.enBanistmo()</strong> - Llama a IniciarElNavegador que lee la URL y abre el navegador.</li>
+<li><strong>IngresarAcercaNosotros.enBanistmo()</strong> - Acepta privacidad y navega a Acerca de Nosotros.</li>
+<li><strong>IngresarInformacionCorporativa.enBanistmo()</strong> - Selecciona Informacion Corporativa del submenu.</li>
+<li><strong>IngresarProveedores.yDescargarDocumento()</strong> - Intenta hacer clic en Proveedores (ver seccion 5).</li>
+</ul><p><strong>Por que:</strong> Las tasks encapsulan la logica, los step definitions solo orquestan.</p></div>
+
+<h3>Paso 6 - Runner JUnit</h3>
+<div class="step"><p>BanitsmoTest.java usa @RunWith(CucumberWithSerenity.class) y @CucumberOptions apuntando al feature file y el tag @DescargaDocumentosProveedores. <strong>Por que:</strong> Integra JUnit con Serenity para generar el reporte HTML automaticamente.</p></div>
+
+<h3>Paso 7 - Hooks</h3>
+<div class="step"><p>Hooks.java inicializa el escenario con OnStage.setTheStage(new OnlineCast()) antes de cada prueba. <strong>Por que:</strong> Sin esto los actores Screenplay no estarian disponibles y la prueba fallaria.</p></div>
+
+<h2>5. Inconsistencia Identificada</h2>
+<div class="warn">
+<p><strong>Descripcion:</strong> El portal de Banistmo fue actualizado y el boton <strong>"Proveedores"</strong> dentro de Informacion Corporativa ya no existe en la pagina actual.</p>
+<p><strong>Impacto:</strong> La automatizacion llega correctamente hasta Informacion Corporativa pero no puede continuar hacia Proveedores ni validar el modal "Aviso de Convocatoria".</p>
+<p><strong>Evidencia en el codigo:</strong></p>
+<ul>
+<li>InformacionCoorporativaPage.java: BTN_PROVEEDORES tiene localizador vacio "".</li>
+<li>ValidarPatallaEmergente.java: la question que valida el modal esta comentada.</li>
+<li>IngresarProveedores.java: la accion de descarga del documento esta comentada.</li>
+</ul>
+<p><strong>Alcance real de la automatizacion:</strong> La prueba valida correctamente la navegacion hasta Informacion Corporativa.</p>
+</div>
+
+<h2>6. Repositorio de Codigo</h2>
+<div class="ok">
+<p><strong>URL:</strong> <a href="https://github.com/HenaoM7/reto_banitsmo">https://github.com/HenaoM7/reto_banitsmo</a></p>
+<p>Contiene: codigo fuente Java, feature file, configuracion Serenity y JUnit, Gradle wrapper y documentacion.</p>
+</div>
+
+<h2>7. Comandos Git Utilizados</h2>
+<h3>7.1 Configuracion de identidad</h3>
+<pre>git config --global user.name "HenaoM7"
+git config --global user.email "miguelangelhenaoc2007@gmail.com"</pre>
+
+<h3>7.2 Vinculacion con GitHub</h3>
+<pre>git remote add github https://github.com/HenaoM7/reto_banitsmo.git
+git remote -v</pre>
+
+<h3>7.3 Verificacion de cambios</h3>
+<pre>git status
+git diff</pre>
+
+<h3>7.4 Preparacion y commit</h3>
+<pre>git add src/test/java/com/banitsmo/ src/test/resources/ build.gradle settings.gradle serenity.properties gradlew gradlew.bat gradle/ .gitignore README.md Informe_Automatizacion_Banistmo.html
+git commit -m "feat: automatizacion reto Banistmo - Serenity BDD + Screenplay"</pre>
+
+<h3>7.5 Subir al repositorio GitHub</h3>
+<pre>git push github HEAD:main --force</pre>
+
+<h3>7.6 Verificacion final</h3>
+<pre>git log --oneline
+git status</pre>
+
+<table><tr><th>Comando</th><th>Que hace</th></tr>
+<tr><td>git config --global user.*</td><td>Configura la identidad del autor de los commits</td></tr>
+<tr><td>git remote add github [url]</td><td>Vincula el repositorio local con el remoto en GitHub</td></tr>
+<tr><td>git remote -v</td><td>Verifica los remotos configurados</td></tr>
+<tr><td>git status</td><td>Muestra archivos modificados, nuevos o sin rastrear</td></tr>
+<tr><td>git add [archivos]</td><td>Agrega archivos especificos al staging</td></tr>
+<tr><td>git commit -m "[mensaje]"</td><td>Crea punto de control con los cambios del staging</td></tr>
+<tr><td>git push github HEAD:main --force</td><td>Sube los commits al repositorio GitHub como rama main</td></tr>
+<tr><td>git log --oneline</td><td>Muestra historial de commits resumido</td></tr></table>
+
+<h2>8. Ejecucion</h2>
+<pre>gradlew.bat clean test aggregate</pre>
+<p>Por tag: <code>gradlew.bat clean test aggregate -Dcucumber.filter.tags="@DescargaDocumentosProveedores"</code></p>
+<p>Reporte en: <code>target/site/serenity/index.html</code></p>
+
+<h2>9. Conclusion</h2>
+<p>Se implemento automatizacion E2E con patron Screenplay sobre Serenity BDD, cumpliendo los requerimientos: Java, Gradle, Cucumber y validacion de pantalla. La navegacion hasta Informacion Corporativa funciona correctamente. Los pasos hacia Proveedores y la validacion del modal no se completaron por un cambio en el portal que removio el boton, situacion documentada y evidenciada en el codigo.</p>
+<hr><p style="text-align:center;font-size:9pt;color:#888">Repositorio: https://github.com/HenaoM7/reto_banitsmo | Mayo 2025</p>
+</body></html>
